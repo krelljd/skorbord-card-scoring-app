@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import LastGameResult from './LastGameResult.jsx'
 import gameAPI from '../../services/gameAPI.js'
 
@@ -17,19 +17,22 @@ const roundState = {
 describe('LastGameResult', () => {
   beforeEach(() => vi.restoreAllMocks())
 
-  it('reopens the last finished game as the Game Over screen', async () => {
+  it('reopens the last finished game as the Game Over screen from Result', async () => {
     vi.spyOn(gameAPI, 'request').mockResolvedValue({ data: [{ id: 'g1', winner_id: 'a' }] })
     vi.spyOn(gameAPI, 'getRounds').mockResolvedValue(roundState)
     render(<LastGameResult sqid="s" rivalries={[]} onNewGame={() => {}} onRematch={() => {}} onOpenStats={() => {}} />)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(await screen.findByRole('button', { name: 'Result' }))
     expect(await screen.findByRole('dialog', { name: 'Jason wins' })).toBeInTheDocument()
     expect(screen.getByText('by 13 points')).toBeInTheDocument()
   })
 
-  it('shows the last game with Rematch, Result and History once the result is closed', async () => {
+  it('shows the last game with Rematch, Result and History, with no popup over the tabs', async () => {
     vi.spyOn(gameAPI, 'request').mockResolvedValue({ data: [{ id: 'g1', winner_id: 'a' }] })
     vi.spyOn(gameAPI, 'getRounds').mockResolvedValue(roundState)
     render(<LastGameResult sqid="s" rivalries={[]} onNewGame={() => {}} onRematch={() => {}} onOpenStats={() => {}} />)
-    await screen.findByRole('dialog', { name: 'Jason wins' })
+    await screen.findByRole('heading', { name: /Last game · Cribbage/ })
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByText('No game in progress')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Last game · Cribbage/ })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Result' })[0]).toBeInTheDocument()

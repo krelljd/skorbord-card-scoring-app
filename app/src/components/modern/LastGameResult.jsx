@@ -14,7 +14,8 @@ import { timeAgo } from '../../utils/timeAgo.js'
 const LastGameResult = ({ sqid, rivalries = [], onNewGame, onRematch, onOpenStats }) => {
   const { addToast } = useToast()
   const [last, setLast] = useState(undefined) // undefined: loading, null: none, else { game, roundState }
-  const [showResult, setShowResult] = useState(true)
+  // The Last game card has a Result button; opening the result by itself covered the tab bar
+  const [showResult, setShowResult] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
   const [rematchOpen, setRematchOpen] = useState(false)
   const [rematchBusy, setRematchBusy] = useState(false)

@@ -105,8 +105,17 @@ test('quietly discards games with no scores, keeps games with a committed round 
   const list = await svc.listUnfinished(db, 's1', { now: NOW })
   assert.deepEqual(ids(list).sort(), [scored, roundDone].sort())
   assert.equal(await exists(empty), false)
-  assert.equal(await exists(emptyActive), false)
+  // a just-started game has no scores yet: it stays, but is not listed
+  assert.equal(await exists(emptyActive), true)
   assert.equal(await db.get('SELECT COUNT(*) AS n FROM stats WHERE game_id = ?', [empty]).then((r) => r.n), 0)
+})
+
+test('listing never deletes a game that was just started', async () => {
+  await db.run("DELETE FROM games")
+  const justStarted = await game()
+  await svc.listUnfinished(db, 's1', { now: NOW })
+  await svc.listUnfinished(db, 's1', { now: NOW })
+  assert.equal(await exists(justStarted), true)
 })
 
 test('leaves finished games and other boards alone', async () => {
