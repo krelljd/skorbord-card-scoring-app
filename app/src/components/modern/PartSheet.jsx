@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import NumberPad from './NumberPad.jsx'
+import PlayerHeader from './PlayerHeader.jsx'
 import { PARTS, PART_LABELS, PEG_EVENTS, RUN_LENGTHS, PLAY_WARNING, isValidPartValue } from '../../utils/cribbage.js'
 
 /**
@@ -12,7 +13,7 @@ import { PARTS, PART_LABELS, PEG_EVENTS, RUN_LENGTHS, PLAY_WARNING, isValidPartV
  * quickPlay=false (history corrections) shows play as a number like the others.
  * onTotalOnly (optional) offers the old way: one total, with no breakdown.
  */
-const PartSheet = ({ title, subtitle, parts, isDealer, quickPlay = true, onAddPlay, onSetPart, onTotalOnly, onClose }) => {
+const PartSheet = ({ title, subtitle, playerName = null, playerIndex = 0, roundLabel = null, parts, isDealer, quickPlay = true, onAddPlay, onSetPart, onTotalOnly, onClose }) => {
   const [padPart, setPadPart] = useState(null)
   const [taps, setTaps] = useState([]) // { label, points } for each peg tap, newest last
   const [pickingRun, setPickingRun] = useState(false)
@@ -36,13 +37,19 @@ const PartSheet = ({ title, subtitle, parts, isDealer, quickPlay = true, onAddPl
   return (
     <div className="modal modal-open modal-bottom sm:modal-middle" role="dialog" aria-label={title}>
       <div className="modal-box">
-        <div className="flex items-baseline justify-between">
-          <div>
-            <h3 className="font-bold text-lg">{title}</h3>
-            {subtitle && <p className="text-sm text-base-content/60">{subtitle}</p>}
+        {playerName ? (
+          <PlayerHeader name={playerName} index={playerIndex} label={[title, roundLabel, isDealer && 'Dealer'].filter(Boolean).join(' · ')}>
+            <div className="text-3xl font-bold tabular-nums" data-testid="sheet-total">{total}</div>
+          </PlayerHeader>
+        ) : (
+          <div className="flex items-baseline justify-between">
+            <div>
+              <h3 className="font-bold text-lg">{title}</h3>
+              {subtitle && <p className="text-sm text-base-content/60">{subtitle}</p>}
+            </div>
+            <div className="text-3xl font-bold tabular-nums" data-testid="sheet-total">{total}</div>
           </div>
-          <div className="text-3xl font-bold tabular-nums" data-testid="sheet-total">{total}</div>
-        </div>
+        )}
 
         <div className="mt-3 space-y-3">
           {rows.map((part) => (
@@ -132,6 +139,9 @@ const PartSheet = ({ title, subtitle, parts, isDealer, quickPlay = true, onAddPl
         <NumberPad
           title={`${PART_LABELS[padPart]} points`}
           subtitle={subtitle}
+          playerName={playerName}
+          playerIndex={playerIndex}
+          label={[PART_LABELS[padPart], roundLabel, isDealer && 'Dealer'].filter(Boolean).join(' · ')}
           initial={parts[padPart] || 0}
           allowNegative={false}
           isValid={(v) => isValidPartValue(padPart, v)}

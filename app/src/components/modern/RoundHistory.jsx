@@ -272,6 +272,9 @@ const RoundHistory = ({ roundState, onEdit, onClose, canEdit, colorOrder, title 
         <PartSheet
           title="Correct points"
           subtitle={`Round ${editing.round.round_number} · ${players.find((p) => p.player_id === editing.playerId)?.player_name}`}
+          playerName={players.find((p) => p.player_id === editing.playerId)?.player_name}
+          playerIndex={players.findIndex((p) => p.player_id === editing.playerId)}
+          roundLabel={`Round ${editing.round.round_number}`}
           parts={sheetParts}
           isDealer={liveRound.dealer_id === editing.playerId}
           quickPlay={false}
@@ -284,6 +287,9 @@ const RoundHistory = ({ roundState, onEdit, onClose, canEdit, colorOrder, title 
         <NumberPad
           title="Correct score"
           subtitle={`Round ${editing.round.is_backfill ? '(earlier)' : editing.round.round_number} · ${players.find((p) => p.player_id === editing.playerId)?.player_name}`}
+          playerName={players.find((p) => p.player_id === editing.playerId)?.player_name}
+          playerIndex={players.findIndex((p) => p.player_id === editing.playerId)}
+          label={`Correct score · Round ${editing.round.is_backfill ? '(earlier)' : editing.round.round_number}`}
           initial={editing.points}
           onSave={save}
           onCancel={() => setEditing(null)}

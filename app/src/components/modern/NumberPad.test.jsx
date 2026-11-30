@@ -39,7 +39,7 @@ describe('NumberPad validation', () => {
     fireEvent.click(screen.getByText('1'))
     fireEvent.click(screen.getByText('9'))
     expect(screen.getByRole('alert')).toHaveTextContent('Nope')
-    expect(screen.getByText('Save')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
   it('can turn the negative key off', () => {
