@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="skorbord-dark" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -17,20 +17,7 @@
     <meta name="format-detection" content="telephone=no">
     <meta name="msapplication-tap-highlight" content="no">
     <title>Skorbord - Card Scoring App</title>
-    <script>
-      // Apply the saved theme before first paint so light phones do not flash dark. Same rules as src/utils/theme.js.
-      (function () {
-        try {
-          var mode = localStorage.getItem('skorbord-theme');
-          var dark = mode === 'dark' || ((mode !== 'light') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-          var root = document.documentElement;
-          root.setAttribute('data-theme', dark ? 'skorbord-dark' : 'skorbord-light');
-          root.classList.toggle('dark', dark);
-          var m = document.querySelector('meta[name="theme-color"]');
-          if (m) m.setAttribute('content', dark ? '#12181b' : '#f4f4f2');
-        } catch (e) { /* stay on the markup default */ }
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
