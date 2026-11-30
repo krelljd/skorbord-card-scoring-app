@@ -2,7 +2,7 @@
 @import "@fontsource-variable/sora";
 @plugin "tailwindcss-animate";
 @plugin "daisyui" {
-  themes: skorbord-light --default, skorbord-dark --prefersdark;
+  themes: skorbord-light --default, skorbord-dark;
   
   safelist: [
     "text-primary",
@@ -84,7 +84,6 @@
 
 @plugin "daisyui/theme" {
   name: "skorbord-dark";
-  prefersdark: true;
   color-scheme: dark;
   --color-base-100: #12181b;
   --color-base-200: #1a2226;
