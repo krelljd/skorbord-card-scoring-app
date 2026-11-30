@@ -24,10 +24,14 @@ const LAST_ACTIVITY = `
     g.started_at
   )`;
 
-/** Deletes this board's unfinished games that have no scores. Returns how many. */
-export async function discardEmptyGames(db, sqid) {
+/**
+ * Deletes this board's unfinished games that have no scores. Returns how many.
+ * parkedOnly leaves the active game alone: a game that was just started has no scores yet, and
+ * reading the list (or resuming) must not delete it out from under the board.
+ */
+export async function discardEmptyGames(db, sqid, { parkedOnly = false } = {}) {
   const empty = await db.query(
-    `SELECT g.id FROM games g WHERE g.sqid_id = ? AND g.finalized = false AND ${EMPTY_GAME}`,
+    `SELECT g.id FROM games g WHERE g.sqid_id = ? AND g.finalized = false AND ${EMPTY_GAME}${parkedOnly ? ' AND g.abandoned_at IS NOT NULL' : ''}`,
     [sqid]
   );
   for (const { id } of empty) {
@@ -42,7 +46,7 @@ export async function discardEmptyGames(db, sqid) {
  * with no activity for 30 days.
  */
 export async function listUnfinished(db, sqid, { now = new Date() } = {}) {
-  await discardEmptyGames(db, sqid);
+  await discardEmptyGames(db, sqid, { parkedOnly: true });
 
   const cutoff = new Date(now.getTime() - UNFINISHED_MAX_AGE_DAYS * 86400000).toISOString();
   const games = await db.query(
@@ -56,6 +60,7 @@ export async function listUnfinished(db, sqid, { now = new Date() } = {}) {
      FROM games g
      JOIN game_types gt ON gt.id = g.game_type_id
      WHERE g.sqid_id = ? AND g.finalized = false
+       AND NOT (g.abandoned_at IS NULL AND ${EMPTY_GAME})
      ORDER BY ${LAST_ACTIVITY} DESC`,
     [sqid]
   );
@@ -105,7 +110,7 @@ export async function resumeGame(db, sqid, gameId, { now = new Date() } = {}) {
       // resuming is activity: the game leaves Older games
       await tx.run('UPDATE stats SET updated_at = ? WHERE game_id = ?', [now.toISOString(), gameId]);
     }
-    await discardEmptyGames(tx, sqid);
+    await discardEmptyGames(tx, sqid, { parkedOnly: true });
     return { id: gameId };
   });
 }
