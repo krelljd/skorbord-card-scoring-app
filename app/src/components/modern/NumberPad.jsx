@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react'
+import PlayerHeader from './PlayerHeader.jsx'
 
 const MAX_DIGITS = 3
 
@@ -6,7 +7,9 @@ const MAX_DIGITS = 3
  * Number pad for typing an exact point value (this round's draft, or a past
  * round's cell). Returns an integer through onSave.
  */
-const NumberPad = ({ title, subtitle, initial = 0, onSave, onCancel, isValid = null, invalidHint = 'Not a possible score', allowNegative = true }) => {
+// playerName (with playerIndex for the avatar color, and label for the small line under the name)
+// switches the header to name first; without it the old title and subtitle show.
+const NumberPad = ({ title, subtitle, playerName = null, playerIndex = 0, label = null, initial = 0, onSave, onCancel, isValid = null, invalidHint = 'Not a possible score', allowNegative = true }) => {
   const [negative, setNegative] = useState(initial < 0)
   const [digits, setDigits] = useState(initial === 0 ? '' : String(Math.abs(initial)))
 
@@ -35,8 +38,14 @@ const NumberPad = ({ title, subtitle, initial = 0, onSave, onCancel, isValid = n
   return (
     <div className="modal modal-open" role="dialog" aria-label={title}>
       <div className="modal-box max-w-xs">
-        <h3 className="font-bold text-lg">{title}</h3>
-        {subtitle && <p className="text-sm text-base-content/60">{subtitle}</p>}
+        {playerName ? (
+          <PlayerHeader name={playerName} index={playerIndex} label={label} />
+        ) : (
+          <>
+            <h3 className="font-bold text-lg">{title}</h3>
+            {subtitle && <p className="text-sm text-base-content/60">{subtitle}</p>}
+          </>
+        )}
 
         <div
           className="my-3 text-center text-5xl font-bold tabular-nums"
@@ -76,12 +85,13 @@ const NumberPad = ({ title, subtitle, initial = 0, onSave, onCancel, isValid = n
           </button>
         </div>
 
-        <div className="modal-action">
-          <button type="button" className="btn btn-ghost" onClick={onCancel}>
-            Cancel
+        <div className="mt-4 flex flex-col gap-2">
+          <button type="button" className="btn btn-primary btn-lg w-full" disabled={!valid} onClick={() => onSave(value)}>
+            <span>Save</span>
+            {valid && <span className="tabular-nums" aria-hidden="true">{value}</span>}
           </button>
-          <button type="button" className="btn btn-primary" disabled={!valid} onClick={() => onSave(value)}>
-            Save
+          <button type="button" className="btn btn-ghost w-full" onClick={onCancel}>
+            Cancel
           </button>
         </div>
       </div>

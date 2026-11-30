@@ -56,7 +56,7 @@ describe('PartSheet', () => {
     fireEvent.click(screen.getByText('1'))
     fireEvent.click(screen.getByText('9'))
     expect(screen.getByRole('alert')).toHaveTextContent('Not a possible hand score')
-    expect(screen.getByText('Save')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
     fireEvent.click(screen.getByLabelText('Delete last digit'))
     fireEvent.click(screen.getByText('8'))
     fireEvent.click(screen.getByText('Save'))

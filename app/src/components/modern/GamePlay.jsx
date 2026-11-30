@@ -588,6 +588,8 @@ const GamePlay = ({
           <PartSheet
             title="Points this round"
             subtitle={p?.player_name}
+            playerName={p?.player_name}
+            playerIndex={sortedPlayers.findIndex(x => x.player_id === padPlayerId)}
             parts={p?.draft_parts ?? { play: p?.draft || 0, hand: 0, crib: 0 }}
             isDealer={roundState.game.dealer_id === padPlayerId}
             onAddPlay={(delta) => handleScoreUpdate(padPlayerId, delta)}
@@ -621,6 +623,9 @@ const GamePlay = ({
           <NumberPad
             title={`${PART_LABELS[partPad.part]} points`}
             subtitle={p?.player_name}
+            playerName={p?.player_name}
+            playerIndex={sortedPlayers.findIndex(x => x.player_id === partPad.playerId)}
+            label={[PART_LABELS[partPad.part], roundState.game.dealer_id === partPad.playerId && 'Dealer'].filter(Boolean).join(' · ')}
             initial={p?.draft_parts?.[partPad.part] || 0}
             allowNegative={false}
             isValid={(v) => isValidPartValue(partPad.part, v)}
@@ -648,6 +653,9 @@ const GamePlay = ({
         <NumberPad
           title="Points this round"
           subtitle={sortedPlayers.find(p => p.player_id === padPlayerId)?.player_name}
+          playerName={sortedPlayers.find(p => p.player_id === padPlayerId)?.player_name}
+          playerIndex={sortedPlayers.findIndex(p => p.player_id === padPlayerId)}
+          label="Points this round"
           initial={draftByPlayer[padPlayerId] || 0}
           onSave={handlePadSave}
           onCancel={() => setPadPlayerId(null)}
