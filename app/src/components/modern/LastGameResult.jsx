@@ -5,6 +5,7 @@ import RoundHistory from './RoundHistory.jsx'
 import { seriesLine, rematchDealer } from '../../utils/gameResult.js'
 import { useToast } from '../Toast.jsx'
 import { parseError } from '../../utils/errorUtils.js'
+import { timeAgo } from '../../utils/timeAgo.js'
 
 /**
  * Shown on Current when there is no active game. Reopens the Game Over screen of the most
@@ -34,11 +35,42 @@ const LastGameResult = ({ sqid, rivalries = [], onNewGame, onRematch, onOpenStat
     return () => { cancelled = true }
   }, [sqid])
 
+  // Unfinished games are resumed from New game; here they only get a pointer
+  const [unfinishedCount, setUnfinishedCount] = useState(0)
+  useEffect(() => {
+    let cancelled = false
+    gameAPI.getUnfinishedGames(sqid)
+      .then((list) => { if (!cancelled && Array.isArray(list)) setUnfinishedCount(list.filter((g) => !g.is_active).length) })
+      .catch(() => {}) // offline: no pointer
+    return () => { cancelled = true }
+  }, [sqid])
+
+  const unfinishedRow = unfinishedCount > 0 && (
+    <button type="button" className="flex w-full min-h-12 items-center justify-between rounded-box border border-base-300 bg-base-200 px-3 py-2 text-left" onClick={onNewGame}>
+      <span><b>{unfinishedCount === 1 ? '1 unfinished game' : `${unfinishedCount} unfinished games`}</b><span className="text-sm opacity-70"> · resume from New game</span></span>
+      <span aria-hidden="true">›</span>
+    </button>
+  )
+
+  const heading = (
+    <header>
+      <h2 className="text-2xl font-bold">Current</h2>
+      <p className="pc-label">No game in progress</p>
+    </header>
+  )
+
+  const newGameButton = (
+    <button type="button" className="btn btn-primary btn-lg w-full" onClick={onNewGame}>New game</button>
+  )
+
   const noGame = (
-    <div className="flex flex-col items-center justify-center min-h-96 space-y-4">
-      <h2 className="text-2xl font-bold text-base-content">No Active Game</h2>
-      <p className="text-base-content/70 text-center max-w-md">Start a new game from the menu to begin tracking scores.</p>
-      <button className="btn btn-primary" onClick={onNewGame}>New Game</button>
+    <div className="space-y-3">
+      {heading}
+      <section className="su-sec">
+        <p className="text-base-content/70">Pick a game and players to start scoring.</p>
+      </section>
+      {unfinishedRow}
+      {newGameButton}
     </div>
   )
 
@@ -70,13 +102,29 @@ const LastGameResult = ({ sqid, rivalries = [], onNewGame, onRematch, onOpenStat
     }
   }
 
+  const winner = players.find((p) => p.player_id === winnerId)
+  const others = players.filter((p) => p.player_id !== winnerId)
+  const when = timeAgo(game.last_activity ?? game.finalized_at ?? game.updated_at)
+
   return (
     <>
-      <div className="flex flex-col items-center justify-center min-h-96 space-y-3">
-        <h2 className="text-2xl font-bold text-base-content">No Active Game</h2>
-        <button className="btn btn-primary min-h-12" onClick={() => setShowResult(true)}>Last game result and rematch</button>
-        <button className="btn btn-outline" onClick={() => setShowHistory(true)}>Score history</button>
-        <button className="btn btn-ghost" onClick={onNewGame}>New Game</button>
+      <div className="space-y-3">
+        {heading}
+        <section className="su-sec" aria-labelledby="lg-last">
+          <h3 id="lg-last" className="pc-label">Last game · {g.game_type_name || 'Game'}</h3>
+          {winner && (
+            <p><b>{winner.player_name}</b> beat {others.map((p) => p.player_name).join(', ')}</p>
+          )}
+          <p className="text-3xl font-bold tabular-nums">{[winner, ...others].filter(Boolean).map((p) => p.score).join(' – ')}</p>
+          {when && <p className="text-sm opacity-70">{when}</p>}
+          <div className="grid grid-cols-3 gap-2">
+            <button type="button" className="btn btn-primary min-h-12" onClick={() => { setShowResult(false); setRematchOpen(true) }}>Rematch</button>
+            <button type="button" className="btn btn-outline min-h-12" onClick={() => setShowResult(true)}>Result</button>
+            <button type="button" className="btn btn-outline min-h-12" onClick={() => setShowHistory(true)}>History</button>
+          </div>
+        </section>
+        {unfinishedRow}
+        {newGameButton}
       </div>
 
       {showResult && winnerId && !showHistory && (

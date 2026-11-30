@@ -25,10 +25,22 @@ describe('LastGameResult', () => {
     expect(screen.getByText('by 13 points')).toBeInTheDocument()
   })
 
+  it('shows the last game with Rematch, Result and History once the result is closed', async () => {
+    vi.spyOn(gameAPI, 'request').mockResolvedValue({ data: [{ id: 'g1', winner_id: 'a' }] })
+    vi.spyOn(gameAPI, 'getRounds').mockResolvedValue(roundState)
+    render(<LastGameResult sqid="s" rivalries={[]} onNewGame={() => {}} onRematch={() => {}} onOpenStats={() => {}} />)
+    await screen.findByRole('dialog', { name: 'Jason wins' })
+    expect(screen.getByText('No game in progress')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Last game · Cribbage/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Result' })[0]).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'History' })[0]).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'New game' })).toBeInTheDocument()
+  })
+
   it('falls back to the empty state when no game has finished', async () => {
     vi.spyOn(gameAPI, 'request').mockResolvedValue({ data: [] })
     render(<LastGameResult sqid="s" rivalries={[]} onNewGame={() => {}} onRematch={() => {}} onOpenStats={() => {}} />)
-    await waitFor(() => expect(screen.getByText('No Active Game')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('No game in progress')).toBeInTheDocument())
     expect(screen.queryByText(/Last game result/)).toBeNull()
   })
 })
