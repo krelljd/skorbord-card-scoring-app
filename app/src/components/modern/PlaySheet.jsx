@@ -15,6 +15,9 @@ import { PEG_EVENTS, RUN_LENGTHS, PLAY_WARNING } from '../../utils/cribbage.js'
  */
 export const COMBO_WINDOW_MS = 2000
 const TOAST_MS = 1800
+const BTN = 'btn btn-md w-full h-full flex-col py-2 leading-tight'
+// Scores that end a count share one color
+const FINAL = 'btn-secondary'
 
 export const playLogKey = (gameId, round) => `skorbord.play.${gameId}.${round}`
 
@@ -116,6 +119,18 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
     armAdvance(selectedId)
   }
 
+  const heelsScored = log.some((e) => e.label === 'Heels')
+
+  const pegButton = (label, cls) => {
+    const e = PEG_EVENTS.find((x) => x.label === label)
+    return (
+      <button key={label} type="button" className={`${BTN} ${cls}`} onClick={() => score(e.label, e.points)}>
+        <span>{e.label}</span>
+        <span className="text-xs font-normal opacity-80">+{e.points}</span>
+      </button>
+    )
+  }
+
   const playPoints = (p) => p.draft_parts?.play ?? p.draft ?? 0
 
   return (
@@ -130,7 +145,7 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
 
         <p className="mt-2 text-xs uppercase tracking-wide text-base-content/60">Who scored</p>
         <div className="mt-1 flex gap-2" role="radiogroup" aria-label="Who scored">
-          {players.map((p) => {
+          {players.map((p, i) => {
             const selected = p.player_id === selectedId
             const total = totalOf(p)
             const wins = target !== null && total >= target
@@ -141,7 +156,8 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
                 role="radio"
                 aria-checked={selected}
                 data-testid={`chip-${p.player_id}`}
-                className={`flex-1 rounded-box border-2 px-1 py-2 text-center ${selected ? 'border-primary bg-primary text-primary-content' : p.player_id === advanceTo ? 'ps-next' : 'border-base-300'}`}
+                className={`flex-1 rounded-box border-2 px-1 py-2 text-center ${selected ? '' : p.player_id === advanceTo ? 'ps-next' : 'border-base-300'}`}
+                style={selected ? { '--c': `var(--pc-${i % 8})`, background: 'var(--c)', borderColor: 'var(--c)', color: 'var(--pc-fg)' } : undefined}
                 onClick={() => select(p.player_id)}
               >
                 <span className="block truncate text-xs">{selected ? '✓ ' : ''}{p.player_name}</span>
@@ -160,37 +176,44 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
         <p className="mt-3 text-xs uppercase tracking-wide text-base-content/60">
           What happened{selectedId ? ` (adds to ${nameOf(selectedId)})` : ''}
         </p>
-        <div className="mt-1 grid grid-cols-3 gap-2">
-          {PEG_EVENTS.map((e) => (
-            <button
-              key={e.label}
-              type="button"
-              className="btn btn-primary btn-md flex-col h-auto py-2 leading-tight"
-              onClick={() => score(e.label, e.points)}
-            >
-              <span>{e.label}</span>
-              <span className="text-xs font-normal opacity-80">+{e.points}</span>
-            </button>
-          ))}
+        <div className="mt-1 grid grid-cols-3 gap-2" style={{ gridTemplateRows: 'repeat(3, 3.75rem)' }}>
           <button
             type="button"
-            className={`btn btn-md flex-col h-auto py-2 leading-tight ${pickingRun ? 'btn-secondary' : 'btn-primary'}`}
+            className={`${BTN} ${pickingRun ? 'btn-accent' : 'btn-primary'}`}
             onClick={() => setPickingRun((v) => !v)}
             aria-expanded={pickingRun}
           >
             <span>Run</span>
             <span className="text-xs font-normal opacity-80">3 to 7</span>
           </button>
-          {dealerIndex >= 0 && (
+          {pegButton('Trips', 'btn-primary')}
+          {pegButton('31', FINAL)}
+          {pegButton('Quad', 'btn-primary')}
+          {dealerIndex >= 0 ? (
             <button
               type="button"
-              className="btn btn-outline btn-md flex-col h-auto py-2 leading-tight"
+              className={`${BTN} btn-primary`}
+              disabled={heelsScored}
               onClick={() => add(dealerId, 'Heels', 2)}
             >
               <span>Heels</span>
-              <span className="text-xs font-normal opacity-80">+2 {nameOf(dealerId)}</span>
+              <span className="text-xs font-normal opacity-80">{heelsScored ? 'scored ✓' : `+2 ${nameOf(dealerId)}`}</span>
             </button>
-          )}
+          ) : <div />}
+          {pegButton('Pair', 'btn-primary')}
+          <div style={{ gridColumn: '1 / 3' }}>{pegButton('Last card', FINAL)}</div>
+          {pegButton('15', 'btn-primary')}
+        </div>
+        <div className="mt-2">
+          <button
+            type="button"
+            className={`btn ${FINAL} w-full flex-col h-auto leading-tight`}
+            style={{ minHeight: '4.25rem' }}
+            onClick={() => score('Go', 1)}
+          >
+            <span className="text-2xl font-bold">Go</span>
+            <span className="text-xs font-normal opacity-80">+1 · count ends</span>
+          </button>
         </div>
         {pickingRun && (
           <div className="mt-2 flex items-center gap-2" data-testid="run-lengths">

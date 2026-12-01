@@ -124,4 +124,20 @@ describe('PlaySheet', () => {
     setup({ players: [{ ...players[0], committed_total: 119, draft: 2, draft_parts: { play: 2, hand: 0, crib: 0 } }, players[1]] })
     expect(screen.getByTestId('chip-a')).toHaveTextContent('121!')
   })
+
+  it('Heels greys out once scored and comes back when the entry is removed', () => {
+    setup()
+    const heels = () => screen.getByText('Heels').closest('button')
+    expect(heels()).not.toBeDisabled()
+    fireEvent.click(heels())
+    expect(heels()).toBeDisabled()
+    expect(heels()).toHaveTextContent('scored')
+    fireEvent.click(screen.getByLabelText('Remove Ann Heels'))
+    expect(heels()).not.toBeDisabled()
+  })
+
+  it('the selected player chip uses that player color', () => {
+    setup()
+    expect(screen.getByTestId('chip-b').style.getPropertyValue('--c')).toBe('var(--pc-1)')
+  })
 })
