@@ -10,6 +10,8 @@ import { useLoading } from '../../hooks/useUIState.js'
 import { parseError } from '../../utils/errorUtils.js'
 import { LoadingSpinner } from '../Loading.jsx'
 import ReorderablePlayerCard from './ReorderablePlayerCard.jsx'
+import { behindInfo } from '../../utils/behindLabel.js'
+import useSnarkSetting from '../../hooks/useSnarkSetting.js'
 import NumberPad from './NumberPad.jsx'
 import RoundHistory from './RoundHistory.jsx'
 import PartSheet from './PartSheet.jsx'
@@ -110,6 +112,16 @@ const GamePlay = ({
   // Round state from the server. Cribbage games split each round into play, hand and crib.
   const { roundState } = gameManager
   const tracksParts = Array.isArray(roundState?.game?.score_parts) && roundState.game.score_parts.length > 0
+
+  // How far each player trails the leader (box, hatched gap and label on the cards)
+  const [snarkLevel] = useSnarkSetting()
+  const behindGame = gameManager.game
+  const behind = useMemo(() => behindInfo({
+    players: (gameManager.gameStats || []).map((p) => ({ id: p.player_id, score: p.score || 0 })),
+    target: behindGame?.win_condition_value > 0 ? behindGame.win_condition_value : null,
+    lowestWins: behindGame?.win_condition_type === 'lose',
+    skunk: tracksParts,
+  }), [gameManager.gameStats, behindGame?.win_condition_value, behindGame?.win_condition_type, tracksParts])
 
   // Handle score updates with optimistic UI and error recovery
   const handleScoreUpdate = useCallback(async (playerId, change) => {
@@ -469,6 +481,8 @@ const GamePlay = ({
                     playerIndex={index}
                     draft={draftByPlayer[playerStat.player_id] || 0}
                     target={game.win_condition_type === 'win' ? game.win_condition_value : null}
+                    behind={behind.get(playerStat.player_id) || null}
+                    showBehindLabels={snarkLevel !== 'off'}
                     onDraftClick={openPad}
                     isReorderMode={gameState.isReorderMode}
                     onScoreUpdate={(playerId, change) => {

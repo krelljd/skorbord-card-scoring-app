@@ -17,6 +17,8 @@ import { usePointerInteraction } from '../../hooks/usePointerInteraction.js'
  * @param {Function} onDraftClick - Opens the number pad for this player's round points
  * @param {Function} onScoreUpdate - Callback for score updates (playerId, newScore)
  * @param {Function} onDealerClick - Callback for dealer badge clicks
+ * @param {Object|null} behind - From behindInfo: { leader, gap, name, tier, skunk, tickScore } (omit when not shown)
+ * @param {boolean} showBehindLabels - Show the category name and Skunk Watch pill (the gap box always shows)
  * @param {boolean} disabled - Whether interactions are disabled
  */
 const PlayerCard = forwardRef(({
@@ -33,6 +35,8 @@ const PlayerCard = forwardRef(({
   onDraftClick,
   onScoreUpdate,
   onDealerClick,
+  behind = null,
+  showBehindLabels = true,
   disabled = false
 }, ref) => {
   const lastUpdateRef = useRef(0)
@@ -116,6 +120,10 @@ const PlayerCard = forwardRef(({
 
   const color = `var(--pc-${safePlayerIndex % 8})`
   const progress = target > 0 ? Math.max(0, Math.min(100, Math.round((safePlayer.score / target) * 100))) : null
+  const trailing = behind && !behind.leader
+  const tickPct = behind && target > 0 ? Math.max(0, Math.min(100, (behind.tickScore / target) * 100)) : null
+  const gapFrom = progress !== null && tickPct !== null ? Math.min(progress, tickPct) : null
+  const gapWidth = gapFrom !== null ? Math.abs(tickPct - progress) : 0
   const roundLabel = `${draft > 0 ? '+' : ''}${draft}`
 
   return (
@@ -126,7 +134,8 @@ const PlayerCard = forwardRef(({
       data-dealer={isDealer ? 'true' : 'false'}
       data-winner={isWinner ? 'true' : 'false'}
       role="region"
-      aria-label={`Player ${safePlayer.name}${isDealer ? ' (Dealer)' : ''}${isWinner ? ' (Winner)' : ''}`}
+      aria-label={`Player ${safePlayer.name}${isDealer ? ' (Dealer)' : ''}${isWinner ? ' (Winner)' : ''}${trailing ? `, ${behind.gap} behind${showBehindLabels ? `, ${behind.name}` : ''}` : ''}`}
+      data-tier={trailing ? behind.tier : undefined}
     >
       <div className="flex items-center gap-2">
         <div className="pc-avatar" aria-hidden="true">
@@ -150,6 +159,10 @@ const PlayerCard = forwardRef(({
             </button>
           ) : null}
         </div>
+
+        {trailing && (
+          <span className="pc-gap" data-testid="behind-box" aria-hidden="true">{`\u2212${behind.gap}`}</span>
+        )}
 
         {/* This round's points: stays until the round is saved. Tap to type an exact value */}
         <button
@@ -177,6 +190,15 @@ const PlayerCard = forwardRef(({
           aria-valuenow={Math.max(0, safePlayer.score)}
         >
           <i style={{ width: `${progress}%` }} />
+          {trailing && gapWidth > 0 && <span className="pc-hatch" style={{ left: `${gapFrom}%`, width: `${gapWidth}%` }} />}
+          {behind && tickPct !== null && <span className="pc-tick" style={{ left: `${tickPct}%` }} />}
+        </div>
+      )}
+
+      {trailing && showBehindLabels && (
+        <div className="pc-behind" data-testid="behind-label">
+          <b>{behind.name}</b>
+          {behind.skunk && <span className="pc-skunk">Skunk watch</span>}
         </div>
       )}
 
