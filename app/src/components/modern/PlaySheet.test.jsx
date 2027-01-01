@@ -105,6 +105,17 @@ describe('PlaySheet', () => {
     expect(screen.getByTestId('play-log')).toHaveTextContent('Bob Run of 4')
   })
 
+  it('Run of 3 scores 3 in one tap, and the Run modal only offers 4 to 7', () => {
+    const onAdd = setup()
+    fireEvent.click(screen.getByText('Run of 3'))
+    expect(onAdd).toHaveBeenCalledWith('b', 3)
+    expect(screen.getByTestId('play-log')).toHaveTextContent('Bob Run of 3')
+    fireEvent.click(screen.getByText('Run'))
+    const lengths = within(screen.getByTestId('run-lengths'))
+    expect(lengths.queryByText('3')).toBeNull()
+    expect(lengths.getByText('7')).toBeInTheDocument()
+  })
+
   it('starts on the dealer in 2 player', () => {
     setup({ players: [players[0], players[1]], dealerId: 'a' })
     expect(screen.getByTestId('chip-a')).toHaveAttribute('aria-checked', 'true')
