@@ -15,7 +15,8 @@ import { PEG_EVENTS, RUN_LENGTHS, PLAY_WARNING } from '../../utils/cribbage.js'
  */
 export const COMBO_WINDOW_MS = 2000
 const TOAST_MS = 1800
-const BTN = 'btn btn-md w-full h-full flex-col py-2 leading-tight'
+const SMALL = 'btn w-full h-full flex-col py-1 leading-tight text-[17px]'
+const BIG = 'btn w-full h-full flex-col py-2 leading-tight text-[28px] font-extrabold'
 // Scores that end a count share one color
 const FINAL = 'btn-secondary'
 
@@ -123,10 +124,18 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
 
   const heelsScored = log.some((e) => e.label === 'Heels')
 
-  const pegButton = (label, cls) => {
+  // Big scoring buttons share one font size; the small row and Last card share another
+  const bigButton = (text, label, points, cls) => (
+    <button key={label} type="button" className={`${BIG} ${cls}`} onClick={() => score(label, points)}>
+      <span>{text}</span>
+      <span className="text-[13px] font-normal opacity-80">+{points}</span>
+    </button>
+  )
+
+  const smallPeg = (label, cls = 'btn-primary') => {
     const e = PEG_EVENTS.find((x) => x.label === label)
     return (
-      <button key={label} type="button" className={`${BTN} ${cls}`} onClick={() => score(e.label, e.points)}>
+      <button key={label} type="button" className={`${SMALL} ${cls}`} onClick={() => score(e.label, e.points)}>
         <span>{e.label}</span>
         <span className="text-xs font-normal opacity-80">+{e.points}</span>
       </button>
@@ -178,23 +187,29 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
         <p className="mt-3 text-xs uppercase tracking-wide text-base-content/60">
           What happened{selectedId ? ` (adds to ${nameOf(selectedId)})` : ''}
         </p>
-        <div className="mt-1 grid grid-cols-3 gap-2" style={{ gridTemplateRows: 'repeat(3, 3.75rem)' }}>
+        <div className="mt-1 grid grid-cols-2 gap-2" style={{ gridAutoRows: '5.75rem' }}>
+          {bigButton('15', '15', 2, 'btn-primary')}
+          {bigButton('Pair', 'Pair', 2, 'btn-primary')}
+          {bigButton('Run of 3', 'Run of 3', 3, 'btn-primary')}
+          {bigButton('31', '31', 2, FINAL)}
+        </div>
+        <p className="mt-3 text-xs uppercase tracking-wide text-base-content/60">Less common</p>
+        <div className="mt-1 grid grid-cols-4 gap-2" style={{ gridAutoRows: '3.25rem' }}>
           <button
             type="button"
-            className={`${BTN} ${pickingRun ? 'btn-accent' : 'btn-primary'}`}
+            className={`${SMALL} ${pickingRun ? 'btn-accent' : 'btn-primary'}`}
             onClick={() => setPickingRun((v) => !v)}
             aria-expanded={pickingRun}
           >
             <span>Run</span>
-            <span className="text-xs font-normal opacity-80">3 to 7</span>
+            <span className="text-xs font-normal opacity-80">4 to 7</span>
           </button>
-          {pegButton('Trips', 'btn-primary')}
-          {pegButton('31', FINAL)}
-          {pegButton('Quad', 'btn-primary')}
+          {smallPeg('Trips')}
+          {smallPeg('Quad')}
           {dealerIndex >= 0 ? (
             <button
               type="button"
-              className={`${BTN} btn-primary`}
+              className={`${SMALL} btn-primary`}
               disabled={heelsScored}
               onClick={() => add(dealerId, 'Heels', 2)}
             >
@@ -202,10 +217,8 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
               <span className="text-xs font-normal opacity-80">{heelsScored ? 'scored ✓' : `+2 ${nameOf(dealerId)}`}</span>
             </button>
           ) : <div />}
-          {pegButton('Pair', 'btn-primary')}
-          <div style={{ gridColumn: '1 / 3' }}>{pegButton('Last card', FINAL)}</div>
-          {pegButton('15', 'btn-primary')}
         </div>
+        <div className="mt-2" style={{ height: '3.25rem' }}>{smallPeg('Last card', FINAL)}</div>
         <div className="mt-2">
           <button
             type="button"
@@ -219,8 +232,8 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
         </div>
         {pickingRun && (
           <div className="mt-2 flex items-center gap-2" data-testid="run-lengths">
-            <span className="text-sm">Cards in the run:</span>
-            {RUN_LENGTHS.map((n) => (
+            <span className="text-sm">Cards in the run (4 or more):</span>
+            {RUN_LENGTHS.filter((n) => n >= 4).map((n) => (
               <button key={n} type="button" className="btn btn-secondary btn-sm flex-1" onClick={() => score(`Run of ${n}`, n)}>
                 {n}
               </button>
