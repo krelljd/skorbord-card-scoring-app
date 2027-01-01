@@ -41,8 +41,9 @@ const buzz = (pattern) => {
 
 const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd, onClose }) => {
   const dealerIndex = players.findIndex((p) => p.player_id === dealerId)
-  // The player left of the dealer plays first, so they are the likely first scorer
-  const firstId = players.length ? players[(dealerIndex + 1) % players.length].player_id : null
+  // The player left of the dealer leads and rarely scores. The second player to act scores first,
+  // which is the dealer in 2 player and the player after the leader in 3 or 4 player.
+  const firstId = players.length ? players[(dealerIndex + 2) % players.length].player_id : null
   const [selectedId, setSelectedId] = useState(firstId)
   const [log, setLog] = useState(() => loadLog(storageKey)) // { key, playerId, label, points }, oldest first
   const [pickingRun, setPickingRun] = useState(false)
@@ -111,6 +112,7 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
     if (!log.length || !window.confirm('Clear all play points for this round?')) return
     log.forEach((entry) => onAdd(entry.playerId, -entry.points))
     setLog([])
+    setSelectedId(firstId)
   }
 
   const score = (label, points) => {

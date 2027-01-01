@@ -10,7 +10,7 @@ const players = [
 
 const setup = (props = {}) => {
   const onAdd = vi.fn()
-  render(<PlaySheet players={players} dealerId="a" target={121} onAdd={onAdd} onClose={() => {}} {...props} />)
+  render(<PlaySheet players={players} dealerId="c" target={121} onAdd={onAdd} onClose={() => {}} {...props} />)
   return onAdd
 }
 
@@ -23,7 +23,7 @@ afterEach(() => vi.useRealTimers())
 const wait = (ms) => act(() => { vi.advanceTimersByTime(ms) })
 
 describe('PlaySheet', () => {
-  it('starts on the player left of the dealer; a second tap in the combo window stays on the same player', () => {
+  it('starts on the second player to act; a second tap in the combo window stays on the same player', () => {
     const onAdd = setup()
     expect(screen.getByTestId('chip-b')).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(screen.getByText('15'))
@@ -47,11 +47,11 @@ describe('PlaySheet', () => {
   })
 
   it('keeps the log on the phone and restores it, then Clear play takes every point back', () => {
-    const first = render(<PlaySheet players={players} dealerId="a" target={121} storageKey="k1" onAdd={() => {}} onClose={() => {}} />)
+    const first = render(<PlaySheet players={players} dealerId="c" target={121} storageKey="k1" onAdd={() => {}} onClose={() => {}} />)
     fireEvent.click(screen.getByText('15'))
     first.unmount()
     const onAdd = vi.fn()
-    render(<PlaySheet players={players} dealerId="a" target={121} storageKey="k1" onAdd={onAdd} onClose={() => {}} />)
+    render(<PlaySheet players={players} dealerId="c" target={121} storageKey="k1" onAdd={onAdd} onClose={() => {}} />)
     expect(screen.getByTestId('play-log')).toHaveTextContent('Bob 15')
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     fireEvent.click(screen.getByText('Clear play'))
@@ -105,10 +105,15 @@ describe('PlaySheet', () => {
     expect(screen.getByTestId('play-log')).toHaveTextContent('Bob Run of 4')
   })
 
+  it('starts on the dealer in 2 player', () => {
+    setup({ players: [players[0], players[1]], dealerId: 'a' })
+    expect(screen.getByTestId('chip-a')).toHaveAttribute('aria-checked', 'true')
+  })
+
   it('Heels always goes to the dealer, whoever is selected, and keeps the selection', () => {
     const onAdd = setup()
     fireEvent.click(screen.getByText('Heels'))
-    expect(onAdd).toHaveBeenCalledWith('a', 2)
+    expect(onAdd).toHaveBeenCalledWith('c', 2)
     expect(screen.getByTestId('chip-b')).toHaveAttribute('aria-checked', 'true')
   })
 
@@ -132,7 +137,7 @@ describe('PlaySheet', () => {
     fireEvent.click(heels())
     expect(heels()).toBeDisabled()
     expect(heels()).toHaveTextContent('scored')
-    fireEvent.click(screen.getByLabelText('Remove Ann Heels'))
+    fireEvent.click(screen.getByLabelText('Remove Cy Heels'))
     expect(heels()).not.toBeDisabled()
   })
 
