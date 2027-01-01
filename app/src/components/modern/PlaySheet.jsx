@@ -16,6 +16,8 @@ import { PEG_EVENTS, RUN_LENGTHS, PLAY_WARNING } from '../../utils/cribbage.js'
 export const COMBO_WINDOW_MS = 2000
 const TOAST_MS = 1800
 const SMALL = 'btn w-full h-full flex-col py-1 leading-tight text-[17px]'
+// Last card and Go are the same height with the same title size
+const BAR_H = '3.75rem'
 const BIG = 'btn w-full h-full flex-col py-2 leading-tight text-[28px] font-extrabold'
 // Scores that end a count share one color
 const FINAL = 'btn-secondary'
@@ -132,6 +134,13 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
     </button>
   )
 
+  const pegBar = (label, points) => (
+    <button key={label} type="button" className={`btn ${FINAL} w-full h-full flex-col py-1 leading-tight`} onClick={() => score(label, points)}>
+      <span className="text-2xl font-bold">{label}</span>
+      <span className="text-xs font-normal opacity-80">+{points}</span>
+    </button>
+  )
+
   const smallPeg = (label, cls = 'btn-primary') => {
     const e = PEG_EVENTS.find((x) => x.label === label)
     return (
@@ -210,26 +219,16 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
             <button
               type="button"
               className={`${SMALL} btn-primary`}
-              disabled={heelsScored}
+              disabled={heelsScored || selectedId !== dealerId}
               onClick={() => add(dealerId, 'Heels', 2)}
             >
               <span>Heels</span>
-              <span className="text-xs font-normal opacity-80">{heelsScored ? 'scored ✓' : `+2 ${nameOf(dealerId)}`}</span>
+              <span className="text-xs font-normal opacity-80">{heelsScored ? 'scored ✓' : '+2'}</span>
             </button>
           ) : <div />}
         </div>
-        <div className="mt-2" style={{ height: '3.25rem' }}>{smallPeg('Last card', FINAL)}</div>
-        <div className="mt-2">
-          <button
-            type="button"
-            className={`btn ${FINAL} w-full flex-col h-auto leading-tight`}
-            style={{ minHeight: '4.25rem' }}
-            onClick={() => score('Go', 1)}
-          >
-            <span className="text-2xl font-bold">Go</span>
-            <span className="text-xs font-normal opacity-80">+1 · count ends</span>
-          </button>
-        </div>
+        <div className="mt-2" style={{ height: BAR_H }}>{pegBar('Last card', 1)}</div>
+        <div className="mt-2" style={{ height: BAR_H }}>{pegBar('Go', 1)}</div>
         {pickingRun && (
           <div className="mt-2 flex items-center gap-2" data-testid="run-lengths">
             <span className="text-sm">Cards in the run (4 or more):</span>

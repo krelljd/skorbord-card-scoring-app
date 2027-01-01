@@ -121,11 +121,15 @@ describe('PlaySheet', () => {
     expect(screen.getByTestId('chip-a')).toHaveAttribute('aria-checked', 'true')
   })
 
-  it('Heels always goes to the dealer, whoever is selected, and keeps the selection', () => {
+  it('Heels is greyed out unless the dealer is selected, and scores +2 for the dealer', () => {
     const onAdd = setup()
-    fireEvent.click(screen.getByText('Heels'))
+    const heels = () => screen.getByText('Heels').closest('button')
+    expect(heels()).toBeDisabled()
+    expect(heels()).not.toHaveTextContent('Cy')
+    fireEvent.click(screen.getByTestId('chip-c'))
+    expect(heels()).not.toBeDisabled()
+    fireEvent.click(heels())
     expect(onAdd).toHaveBeenCalledWith('c', 2)
-    expect(screen.getByTestId('chip-b')).toHaveAttribute('aria-checked', 'true')
   })
 
   it('shows play points and total on each chip, and a badge when someone reaches the target', () => {
@@ -143,6 +147,7 @@ describe('PlaySheet', () => {
 
   it('Heels greys out once scored and comes back when the entry is removed', () => {
     setup()
+    fireEvent.click(screen.getByTestId('chip-c'))
     const heels = () => screen.getByText('Heels').closest('button')
     expect(heels()).not.toBeDisabled()
     fireEvent.click(heels())
