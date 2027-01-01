@@ -15,10 +15,10 @@ import { PEG_EVENTS, RUN_LENGTHS, PLAY_WARNING } from '../../utils/cribbage.js'
  */
 export const COMBO_WINDOW_MS = 2000
 const TOAST_MS = 1800
-const SMALL = 'btn w-full h-full flex-col py-1 leading-tight text-[17px]'
+const SMALL = 'btn w-full h-full flex-col px-1 py-1 leading-tight whitespace-nowrap text-[17px]'
 // Last card and Go are the same height with the same title size
 const BAR_H = '3.75rem'
-const BIG = 'btn w-full h-full flex-col py-2 leading-tight text-[28px] font-extrabold'
+const BIG = 'btn w-full h-full flex-col px-1 py-2 leading-tight whitespace-nowrap text-[26px] font-extrabold'
 // Scores that end a count share one color
 const FINAL = 'btn-secondary'
 
