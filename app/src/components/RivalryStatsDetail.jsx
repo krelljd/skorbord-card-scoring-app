@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import RoundHistory from './modern/RoundHistory.jsx'
 import gameAPI from '../services/gameAPI.js'
-import { SeriesTimeline, GameTypeOwners, PointsSplit } from './SeriesStats.jsx'
+import { SeriesTimeline, PointsSplit } from './SeriesStats.jsx'
 import SnarkLine from './modern/SnarkLine.jsx'
 import { rivalryFacts } from '../utils/rivalryFacts.js'
 import {
@@ -193,8 +193,8 @@ function SkunksCard({ entries }) {
  * Detail view for one rivalry: recent games first, then a tab per game type with a
  * card per player (full card for two players, compact ranked cards for three or more).
  */
-export default function RivalryStatsDetail({ sqid, details, gameTypes, players, onBack, backToSetup, error, loading }) {
-  const [selectedType, setSelectedType] = useState(null)
+export default function RivalryStatsDetail({ sqid, details, gameTypes, players, initialTypeId = null, onBack, backToSetup, error, loading }) {
+  const [selectedType, setSelectedType] = useState(initialTypeId)
   const [history, setHistory] = useState(null) // { game, roundState, error }
 
   const openHistory = async (game) => {
@@ -214,7 +214,11 @@ export default function RivalryStatsDetail({ sqid, details, gameTypes, players, 
   const playerStats = details.player_stats || {}
   const roundStats = details.round_stats || {}
   const compact = players.length > 2
-  const historyFacts = rivalryFacts({ players, timeline: details.timeline || [], roundStats, roundGames: details.round_games })
+  const typeId = gt?.id || gt?.game_type_id
+  // Everything below the tabs covers the selected game type only
+  const typeTimeline = (details.timeline || []).filter((g) => g.game_type_id === typeId)
+  const typeRecent = (details.recent_games || []).filter((g) => g.game_type_id === typeId)
+  const historyFacts = rivalryFacts({ players, timeline: details.timeline || [], roundStats, roundGames: details.round_games, gameTypeId: typeId })
 
   const statsFor = (player) => {
     const byType = playerStats[player.id] || playerStats[player.name] || {}
@@ -250,19 +254,19 @@ export default function RivalryStatsDetail({ sqid, details, gameTypes, players, 
         <div className="flex justify-center"><div className="loading-state"></div></div>
       ) : (
         <>
-          {(details.timeline || []).length === 0 ? (
+          <GameTypeTabs gameTypes={gameTypes} selected={activeId} onSelect={setSelectedType} />
+          {typeTimeline.length === 0 ? (
             <section className="st-card" aria-label="First game"><SnarkLine context="empty" variant="card" /></section>
           ) : historyFacts && (
             <section className="st-card" aria-label="Snark"><SnarkLine context="history" facts={historyFacts} players={players} variant="card" /></section>
           )}
           <SeriesTimeline
-            timeline={details.timeline}
+            timeline={typeTimeline}
             players={players}
+            gameTypeName={gt?.name}
             onOpenGame={(g) => openHistory({ ...g, completed_at: g.ended_at })}
           />
-          <GameTypeOwners gameTypes={gameTypes} players={players} playerStats={playerStats} />
-          <RecentGames games={details.recent_games} players={players} directionByName={directionByName} onOpen={openHistory} />
-          <GameTypeTabs gameTypes={gameTypes} selected={activeId} onSelect={setSelectedType} />
+          <RecentGames games={typeRecent} players={players} directionByName={directionByName} onOpen={openHistory} />
           {!higherIsBetter && <p className="st-note">{gt.name}: lower score wins. Best round is the lowest.</p>}
           {entries.map((entry) => <PlayerCard key={entry.player.id} entry={entry} compact={compact} higherIsBetter={higherIsBetter} />)}
           <PointsSplit

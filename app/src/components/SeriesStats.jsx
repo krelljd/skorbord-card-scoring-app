@@ -17,7 +17,7 @@ const dateText = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { m
  * player and down for the second. Three or more: one lane per player, with the bar in the winner's lane.
  * Bar height is the winning margin. The current streak is boxed. Tap a bar to open that game's history.
  */
-export function SeriesTimeline({ timeline = [], players = [], onOpenGame }) {
+export function SeriesTimeline({ timeline = [], players = [], gameTypeName = '', onOpenGame }) {
   const indexOf = Object.fromEntries(players.map((p, i) => [p.id, i]))
   const all = timeline.filter((g) => indexOf[g.winner_id] !== undefined)
   const games = all.slice(-CHART_GAMES)
@@ -44,7 +44,7 @@ export function SeriesTimeline({ timeline = [], players = [], onOpenGame }) {
 
   return (
     <section className="st-card" aria-labelledby="st-series">
-      <h4 id="st-series" className="st-lbl">Series · last {games.length} games</h4>
+      <h4 id="st-series" className="st-lbl">Series · last {games.length}{gameTypeName ? ` ${gameTypeName}` : ''} games</h4>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="group" aria-label="Series timeline, oldest game first">
         {split ? (
           <line x1={PAD} x2={W - PAD} y1={H / 2} y2={H / 2} stroke="var(--color-base-300)" />

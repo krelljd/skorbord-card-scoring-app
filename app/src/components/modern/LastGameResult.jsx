@@ -137,7 +137,7 @@ const LastGameResult = ({ sqid, rivalries = [], onNewGame, onRematch, onOpenStat
           roundState={roundState}
           sqid={sqid}
           onRematch={() => setRematchOpen(true)}
-          onStats={onOpenStats}
+          onStats={() => onOpenStats?.({ rivalryId: g?.rivalry_id, gameTypeId: g?.game_type_id })}
           onHistory={() => setShowHistory(true)}
           onClose={() => setShowResult(false)}
         />

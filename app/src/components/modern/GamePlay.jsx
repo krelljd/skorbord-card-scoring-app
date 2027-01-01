@@ -568,7 +568,7 @@ const GamePlay = ({
           roundState={roundState}
           sqid={sqid}
           onRematch={() => setRematchOpen(true)}
-          onStats={() => onOpenStats?.()}
+          onStats={() => onOpenStats?.({ rivalryId: game?.rivalry_id, gameTypeId: game?.game_type_id })}
           onHistory={() => setShowHistory(true)}
           onClose={() => setShowResult(false)}
         />
