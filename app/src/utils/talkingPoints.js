@@ -34,7 +34,8 @@ const list = (names) => (names.length <= 2 ? names.join(' and ') : `${names.slic
  */
 export function talkingPoints({ context, players = [], timeline = [], gameTypeId = null, max = 3 }) {
   const name = Object.fromEntries(players.map((p) => [p.id, p.name]))
-  const games = timeline.filter((g) => name[g.winner_id])
+  // With a game type, every fact is about that type only: streaks and series from other games would mislead
+  const games = timeline.filter((g) => name[g.winner_id] && (!gameTypeId || g.game_type_id === gameTypeId))
   const enough = games.length >= MIN_GAMES
   const facts = []
   const add = (id, text) => facts.push({ id, text })

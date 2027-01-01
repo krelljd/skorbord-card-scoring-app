@@ -20,7 +20,7 @@ import GameOver, { RematchSheet } from './GameOver.jsx'
 import LastGameResult from './LastGameResult.jsx'
 import { recapLine, noHandPoints, PART_LABELS, isValidPartValue } from '../../utils/cribbage.js'
 import { computeWinner } from '../../hooks/winnerLogic.js'
-import { seriesLine, rematchDealer } from '../../utils/gameResult.js'
+import { rematchDealer } from '../../utils/gameResult.js'
 
 const UNDO_WINDOW_MS = 5000
 
@@ -564,12 +564,11 @@ const GamePlay = ({
           game={game}
           players={resultPlayers}
           winnerId={resultWinnerId}
-          series={seriesLine(rivalry?.players)}
           showSkunk={tracksParts}
           roundState={roundState}
           sqid={sqid}
           onRematch={() => setRematchOpen(true)}
-          onStats={() => onOpenStats?.()}
+          onStats={() => onOpenStats?.({ rivalryId: game?.rivalry_id, gameTypeId: game?.game_type_id })}
           onHistory={() => setShowHistory(true)}
           onClose={() => setShowResult(false)}
         />

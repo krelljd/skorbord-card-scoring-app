@@ -45,6 +45,15 @@ export function seriesLine(rivalryPlayers) {
   }
 }
 
+/**
+ * Series line from the rivalry's finished-game timeline, counting only games of one type.
+ * Without a game type it counts every game. Null below two players.
+ */
+export function seriesLineForType(timeline, rivalryPlayers, gameTypeId = null) {
+  const games = (timeline || []).filter((g) => !gameTypeId || g.game_type_id === gameTypeId)
+  return seriesLine((rivalryPlayers || []).map((p) => ({ name: p.name, wins: games.filter((g) => g.winner_id === p.id).length })))
+}
+
 /** Who deals first in a rematch: the player after last game's first dealer, in seat order. */
 export function rematchDealer(playerIds, lastFirstDealerId) {
   if (!playerIds.length) return null

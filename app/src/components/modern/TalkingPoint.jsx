@@ -8,11 +8,12 @@ import SnarkLine from './SnarkLine.jsx'
  * One surprising fact about the series after a game, on the Game Over screen. Tap "Next fact" to step
  * through up to three. It appears once the rivalry loads; the game's own facts are already chips above it.
  */
-export const GameOverTalkingPoint = ({ sqid, game, winnerId = null, winnerName = '' }) => {
-  const details = useRivalryDetails(sqid, game?.rivalry_id)
+export const GameOverTalkingPoint = ({ sqid, game, winnerId = null, winnerName = '', details: loaded = null }) => {
+  const fetched = useRivalryDetails(loaded ? null : sqid, game?.rivalry_id)
+  const details = loaded || fetched
   const [index, setIndex] = useState(0)
   const facts = talkingPoints({ context: 'gameover', players: details?.players || [], timeline: details?.timeline || [], gameTypeId: game?.game_type_id })
-  const wins = (details?.timeline || []).filter((g) => g.winner_id === winnerId).length
+  const wins = (details?.timeline || []).filter((g) => g.winner_id === winnerId && (!game?.game_type_id || g.game_type_id === game.game_type_id)).length
   const shown = facts.length ? facts[Math.min(index, facts.length - 1)] : null
 
   return (

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import gameAPI from '../../services/gameAPI.js'
 import GameOver, { RematchSheet } from './GameOver.jsx'
 import RoundHistory from './RoundHistory.jsx'
-import { seriesLine, rematchDealer } from '../../utils/gameResult.js'
+import { rematchDealer } from '../../utils/gameResult.js'
 import { useToast } from '../Toast.jsx'
 import { parseError } from '../../utils/errorUtils.js'
 import { timeAgo } from '../../utils/timeAgo.js'
@@ -133,12 +133,11 @@ const LastGameResult = ({ sqid, rivalries = [], onNewGame, onRematch, onOpenStat
           game={g}
           players={players}
           winnerId={winnerId}
-          series={seriesLine(rivalry?.players)}
           showSkunk={tracksParts}
           roundState={roundState}
           sqid={sqid}
           onRematch={() => setRematchOpen(true)}
-          onStats={onOpenStats}
+          onStats={() => onOpenStats?.({ rivalryId: g?.rivalry_id, gameTypeId: g?.game_type_id })}
           onHistory={() => setShowHistory(true)}
           onClose={() => setShowResult(false)}
         />

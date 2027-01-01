@@ -15,10 +15,11 @@ const RivalryCard = ({ rivalry, onOpen }) => {
       : [{ id: `${rivalry.id}-0`, name: 'Unknown Players' }])
   const rows = players.map((p, index) => ({ ...p, index, wins: Number(p.wins) || 0 }))
   const total = Number(rivalry.total_games) || 0
-  const top = Math.max(...rows.map((r) => r.wins))
-  const hasLeader = rows.length > 1 && top > 0 && rows.filter((r) => r.wins === top).length === 1
-  const ordered = [...rows].sort((a, b) => b.wins - a.wins)
-  const types = Array.isArray(rivalry.game_types) ? rivalry.game_types : []
+  // One block per game type, with wins counted inside that type only. Older API data has no type records.
+  const typeRecords = Array.isArray(rivalry.type_records) ? rivalry.type_records : []
+  const blocks = typeRecords.length
+    ? typeRecords.map((t) => ({ id: t.game_type_id, name: t.game_type_name, total: t.total_games, rows: rows.map((r) => ({ ...r, wins: Number(t.wins?.[r.id]) || 0 })) }))
+    : [{ id: 'all', name: null, total, rows }]
 
   return (
     <button type="button" className="rh-summary rv-card text-left w-full" onClick={() => onOpen(rivalry)}>
@@ -26,34 +27,39 @@ const RivalryCard = ({ rivalry, onOpen }) => {
         <span className="pc-label flex-1">{plural(total, 'game')}</span>
         <span className="pc-label">View stats ›</span>
       </div>
-      {ordered.map((p) => {
-        const lead = hasLeader && p.wins === top
-        const share = total ? Math.min(100, Math.round((p.wins / total) * 100)) : 0
+      {blocks.map((block) => {
+        const top = Math.max(...block.rows.map((r) => r.wins))
+        const hasLeader = block.rows.length > 1 && top > 0 && block.rows.filter((r) => r.wins === top).length === 1
+        const ordered = [...block.rows].sort((a, b) => b.wins - a.wins)
         return (
-          <div key={p.id} className="flex flex-col gap-1.5" style={{ '--c': `var(--pc-${p.index % 8})` }}>
-            <div className="flex items-center gap-2">
-              <div className="pc-avatar rh-mini" aria-hidden="true">{(p.name || '?').trim().charAt(0).toUpperCase()}</div>
-              <span className="flex-1 min-w-0 truncate font-bold">
-                {p.name}
-                {lead && <span className="pc-label ml-2" style={{ color: 'var(--c)' }}>Leads</span>}
-              </span>
-              <span className={`pc-score rv-wins ${lead ? '' : 'rv-wins-muted'}`}>{p.wins}</span>
-              <span className="pc-label w-8">{p.wins === 1 ? 'win' : 'wins'}</span>
-            </div>
-            <div className="pc-track" role="img" aria-label={`${p.name} has won ${share}% of games`}><i style={{ width: `${share}%` }} /></div>
+          <div key={block.id} className="flex flex-col gap-2" data-testid="type-block">
+            {block.name && <div className="flex items-center"><span className="font-bold flex-1">{block.name}</span>{blocks.length > 1 && <span className="pc-label">{plural(block.total, 'game')}</span>}</div>}
+            {ordered.map((p) => {
+              const lead = hasLeader && p.wins === top
+              const share = block.total ? Math.min(100, Math.round((p.wins / block.total) * 100)) : 0
+              return (
+                <div key={p.id} className="flex flex-col gap-1.5" style={{ '--c': `var(--pc-${p.index % 8})` }}>
+                  <div className="flex items-center gap-2">
+                    <div className="pc-avatar rh-mini" aria-hidden="true">{(p.name || '?').trim().charAt(0).toUpperCase()}</div>
+                    <span className="flex-1 min-w-0 truncate font-bold">
+                      {p.name}
+                      {lead && <span className="pc-label ml-2" style={{ color: 'var(--c)' }}>Leads</span>}
+                    </span>
+                    <span className={`pc-score rv-wins ${lead ? '' : 'rv-wins-muted'}`}>{p.wins}</span>
+                    <span className="pc-label w-8">{p.wins === 1 ? 'win' : 'wins'}</span>
+                  </div>
+                  <div className="pc-track" role="img" aria-label={`${p.name} has won ${share}% of ${block.name || ''} games`}><i style={{ width: `${share}%` }} /></div>
+                </div>
+              )
+            })}
           </div>
         )
       })}
-      {types.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {types.map((gt) => <span key={gt.id} className="rv-type">{gt.name}</span>)}
-        </div>
-      )}
     </button>
   )
 }
 
-const RivalryStats = ({ sqid, rivalries, players: globalPlayers, backToSetup, onManage }) => {
+const RivalryStats = ({ sqid, rivalries, players: globalPlayers, initial = null, backToSetup, onManage }) => {
   const [selectedRivalry, setSelectedRivalry] = useState(null)
   const [rivalryDetails, setRivalryDetails] = useState(null)
   const [error, setError] = useState(null)
@@ -110,6 +116,17 @@ const RivalryStats = ({ sqid, rivalries, players: globalPlayers, backToSetup, on
     }
   }
 
+  // Coming from a finished game: open that rivalry straight away, on that game's type
+  const openedInitial = React.useRef(false)
+  React.useEffect(() => {
+    if (openedInitial.current || !initial?.rivalryId) return
+    const target = rivalries.find((r) => r.id === initial.rivalryId)
+    if (!target) return
+    openedInitial.current = true
+    selectRivalry(target)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial, rivalries])
+
   if (selectedRivalry && rivalryDetails) {
     // Robust fallback for missing/empty data
     if (!players.length || !gameTypes.length) {
@@ -127,6 +144,7 @@ const RivalryStats = ({ sqid, rivalries, players: globalPlayers, backToSetup, on
         details={rivalryDetails}
         players={players}
         gameTypes={gameTypes}
+        initialTypeId={initial?.gameTypeId || null}
         error={error}
         loading={loading}
         backToSetup={backToSetup}

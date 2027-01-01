@@ -44,7 +44,8 @@ export function winCounts(games) {
  */
 export function rivalryFacts({ players = [], timeline = [], roundStats = {}, roundGames = [], gameTypeId = null, now = Date.now() }) {
   const name = Object.fromEntries(players.map((p) => [p.id, p.name]))
-  const games = timeline.filter((g) => name[g.winner_id])
+  // With a game type, every fact is about that type only (margins and streaks do not compare across games)
+  const games = timeline.filter((g) => name[g.winner_id] && (!gameTypeId || g.game_type_id === gameTypeId))
   if (games.length < MIN_GAMES || players.length < 2) return null
 
   const wins = winCounts(games)
@@ -145,17 +146,17 @@ export function rivalryFacts({ players = [], timeline = [], roundStats = {}, rou
   const strong = rematch.filter((r) => r.pct >= 60 && r.n >= MIN_GAMES).sort((a, b) => b.pct - a.pct)
   if (strong.length) facts.rematch = strong[0]
 
-  // Skunks received, across game types (cribbage only today)
+  // Skunks received, in the picked game type or across all types when none is picked
   let skunked = null
   for (const p of players) {
     const byType = roundStats[p.id] || {}
-    const total = Object.values(byType).reduce((s, t) => s + (Number(t?.skunks?.skunks_received) || 0), 0)
+    const total = Object.entries(byType).filter(([id]) => !gameTypeId || id === gameTypeId).map(([, t]) => t).reduce((s, t) => s + (Number(t?.skunks?.skunks_received) || 0), 0)
     if (total > 0 && (!skunked || total > skunked.count)) skunked = { playerId: p.id, count: total }
   }
   if (skunked) facts.skunked = skunked
 
   // Round-based facts, from games with saved rounds (new games only). Each needs 3+ such games behind it.
-  const rg = roundGames.filter((g) => name[g.winner_id])
+  const rg = roundGames.filter((g) => name[g.winner_id] && (!gameTypeId || g.game_type_id === gameTypeId))
   if (rg.length >= MIN_GAMES) {
     const most = (key) => rg.reduce((a, g) => (g[key] > a[key] ? g : a))
     const back = most('comeback')

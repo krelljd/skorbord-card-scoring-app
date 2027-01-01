@@ -45,6 +45,7 @@ const ModernCardApp = () => {
   const [currentView, setCurrentView] = useState('setup') // setup, playing, rivalry-stats, admin
   const [adminTab, setAdminTab] = useState('game-types')
   const [loading, setLoading] = useState(true)
+  const [statsTarget, setStatsTarget] = useState(null) // { rivalryId, gameTypeId } to open Rivalry stats on
   const [gameKey, setGameKey] = useState(0) // new key remounts GamePlay on the new game after a rematch
 
   // Initialize app when connection is ready and data is loaded
@@ -183,7 +184,7 @@ const ModernCardApp = () => {
                   onGameFinalized={refreshData}
                   onRematch={startRematch}
                   onNewGame={() => setCurrentView('setup')}
-                  onOpenStats={() => setCurrentView('rivalry-stats')}
+                  onOpenStats={(target) => { setStatsTarget(target || null); setCurrentView('rivalry-stats') }}
                 />
               )}
               
@@ -192,6 +193,7 @@ const ModernCardApp = () => {
                   sqid={sqid}
                   rivalries={rivalries}
                   players={players}
+                  initial={statsTarget}
                   backToSetup={() => setCurrentView('setup')}
                   onManage={() => { setAdminTab('rivalries'); setCurrentView('admin') }}
                 />

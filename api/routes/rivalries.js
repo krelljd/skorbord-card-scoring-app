@@ -83,6 +83,22 @@ router.get('/', async (req, res, next) => {
       `, [rivalry.id]);
       rivalry.game_types = gameTypes;
 
+      // Wins per player inside each game type, so the list never mixes types
+      const typeWinRows = await db.query(`
+        SELECT g.game_type_id, gt.name AS game_type_name, g.winner_id, COUNT(*) AS n
+        FROM games g JOIN game_types gt ON gt.id = g.game_type_id
+        WHERE g.rivalry_id = ? AND g.finalized = true
+        GROUP BY g.game_type_id, gt.name, g.winner_id
+      `, [rivalry.id]);
+      const byType = new Map();
+      for (const row of typeWinRows) {
+        if (!byType.has(row.game_type_id)) byType.set(row.game_type_id, { game_type_id: row.game_type_id, game_type_name: row.game_type_name, total_games: 0, wins: {} });
+        const rec = byType.get(row.game_type_id);
+        rec.total_games += Number(row.n);
+        if (row.winner_id) rec.wins[row.winner_id] = Number(row.n);
+      }
+      rivalry.type_records = [...byType.values()].sort((a, b) => b.total_games - a.total_games);
+
       // Remove aggregate stats - only per-player stats are tracked
       rivalry.game_type_stats = [];
     }
@@ -174,6 +190,7 @@ router.get('/:rivalryId', async (req, res, next) => {
         g.finalized,
         g.winner_id,
         wp.name as winner_name,
+        g.game_type_id,
         gt.name as game_type_name,
         g.ended_at as completed_at,
         (SELECT MAX(s.score) FROM stats s WHERE s.game_id = g.id) - (SELECT MIN(s.score) FROM stats s WHERE s.game_id = g.id) as score_difference
@@ -182,7 +199,7 @@ router.get('/:rivalryId', async (req, res, next) => {
       LEFT JOIN game_types gt ON g.game_type_id = gt.id
       WHERE g.rivalry_id = ? AND g.finalized = 1
       ORDER BY g.started_at DESC
-      LIMIT 10
+      LIMIT 100
     `, [rivalry.id]);
 
     // Get player scores for each recent game and add is_winner field

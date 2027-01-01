@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { gameResult, skunkLabel } from '../../utils/gameResult.js'
+import { gameResult, skunkLabel, seriesLineForType } from '../../utils/gameResult.js'
 import { gameStory, storyChips } from '../../utils/gameStory.js'
+import useRivalryDetails from '../../hooks/useRivalryDetails.js'
 import LeadBand from './LeadBand.jsx'
 import { GameOverTalkingPoint } from './TalkingPoint.jsx'
 
@@ -9,11 +10,14 @@ import { GameOverTalkingPoint } from './TalkingPoint.jsx'
  * so it matches their card. Rematch is the main action.
  *
  * players: [{ player_id, player_name, score }] in seat order (seat index sets the color)
- * series: { score, status } for the rivalry, or null
+ * series: optional { score, status } override; by default it is built from the rivalry's games of this game type
  * roundState: the game's saved rounds, for the lead band and the comeback and swing chips (optional)
  * sqid: with game.rivalry_id, lets the talking point strip load the rivalry for series facts (optional)
  */
-const GameOver = ({ game, players, winnerId, series = null, showSkunk = false, roundState = null, sqid = null, onRematch, onStats, onHistory, onClose }) => {
+const GameOver = ({ game, players, winnerId, series: seriesOverride = null, showSkunk = false, roundState = null, sqid = null, onRematch, onStats, onHistory, onClose }) => {
+  const details = useRivalryDetails(sqid, game?.rivalry_id)
+  // The series counts only games of this game type, so it is known once the rivalry loads
+  const series = seriesOverride || (details && game?.game_type_id ? seriesLineForType(details.timeline, details.players, game.game_type_id) : null)
   const result = gameResult(players, winnerId)
   if (!result) return null
   const skunk = showSkunk ? skunkLabel(players, winnerId, Number(game?.win_condition_value) || 121) : null
@@ -44,7 +48,7 @@ const GameOver = ({ game, players, winnerId, series = null, showSkunk = false, r
 
       <LeadBand story={story} players={roundState?.players || []} colors={[]} mode="neutral" winnerId={winnerId} />
 
-      <GameOverTalkingPoint sqid={sqid} game={game} winnerId={winnerId} winnerName={result.winner.player_name} />
+      <GameOverTalkingPoint details={details} sqid={sqid} game={game} winnerId={winnerId} winnerName={result.winner.player_name} />
 
       <div className="go-final">
         {result.ranked.map((p, i) => (
