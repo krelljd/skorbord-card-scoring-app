@@ -1023,3 +1023,12 @@
   .sr-grow { animation: none; transform: none; }
   .lb-cell { animation: none; opacity: 1; }
 }
+
+/* Play sheet in dark mode: white text. The theme's light buttons are darkened so white stays readable. */
+[data-theme="skorbord-dark"] .play-sheet .btn-primary { background: #3b78bd; border-color: #3b78bd; color: #fff; }
+[data-theme="skorbord-dark"] .play-sheet .btn-secondary { background: #7a56e0; border-color: #7a56e0; color: #fff; }
+[data-theme="skorbord-dark"] .play-sheet .btn-accent { background: #0d8a7e; border-color: #0d8a7e; color: #fff; }
+[data-theme="skorbord-dark"] .play-sheet .btn:disabled { color: rgb(255 255 255 / 0.45); }
+[data-theme="skorbord-dark"] .play-sheet [role="radio"][aria-checked="true"] {
+  background: color-mix(in oklab, var(--c) 60%, black) !important; color: #fff !important;
+}

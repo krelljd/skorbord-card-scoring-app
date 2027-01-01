@@ -155,7 +155,7 @@ const PlaySheet = ({ players, dealerId, target = null, storageKey = null, onAdd,
 
   return (
     <div className="modal modal-open modal-middle" role="dialog" aria-label="Play">
-      <div className="modal-box">
+      <div className="modal-box play-sheet">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-lg">Play</h3>
           <button type="button" className="btn btn-primary btn-sm" onClick={onClose}>
