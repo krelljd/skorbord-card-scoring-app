@@ -117,3 +117,13 @@ describe('shortDate', () => {
     expect(shortDate(day(14))).toBe('Sep 14')
   })
 })
+
+describe('rivalryFacts scoped to a game type', () => {
+  const players = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }]
+  const mk = (winner, type) => ({ id: Math.random() + '', winner_id: winner, game_type_id: type, game_type_name: type, margin: 20, ended_at: '2026-01-01T12:00:00Z' })
+  it('ignores games of other types', () => {
+    const timeline = [mk('a', 'golf'), mk('a', 'golf'), mk('a', 'golf'), mk('b', 'crib'), mk('a', 'crib')]
+    expect(rivalryFacts({ players, timeline })?.count).toBe(5)
+    expect(rivalryFacts({ players, timeline, gameTypeId: 'crib' })).toBeNull()
+  })
+})

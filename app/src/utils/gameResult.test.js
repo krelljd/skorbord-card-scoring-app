@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { gameResult, skunkLabel, seriesLine, rematchDealer } from './gameResult.js'
+import { gameResult, skunkLabel, seriesLine, seriesLineForType, rematchDealer } from './gameResult.js'
 
 const players = [
   { player_id: 'a', player_name: 'Jason', score: 121 },
@@ -46,4 +46,16 @@ describe('rematchDealer', () => {
     expect(rematchDealer(['a', 'b', 'c'], 'c')).toBe('a')
   })
   it('starts with the first player when the last dealer is unknown', () => expect(rematchDealer(['a', 'b'], null)).toBe('a'))
+})
+
+describe('seriesLineForType', () => {
+  const players = [{ id: 'a', name: 'Jason' }, { id: 'b', name: 'Sam' }]
+  const timeline = [
+    { winner_id: 'b', game_type_id: 'golf' }, { winner_id: 'b', game_type_id: 'golf' }, { winner_id: 'b', game_type_id: 'golf' },
+    { winner_id: 'a', game_type_id: 'crib' }, { winner_id: 'a', game_type_id: 'crib' }, { winner_id: 'b', game_type_id: 'crib' }
+  ]
+  it('counts only the picked game type', () => {
+    expect(seriesLineForType(timeline, players, 'crib')).toEqual({ score: '2 – 1', status: 'Jason leads' })
+    expect(seriesLineForType(timeline, players, 'golf')).toEqual({ score: '3 – 0', status: 'Sam leads' })
+  })
 })
